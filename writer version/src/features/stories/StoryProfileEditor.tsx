@@ -1,3 +1,4 @@
+import {ReaderDesignEditor} from "./ReaderDesignEditor"
 import {
   useEffect,
   useMemo,
@@ -51,6 +52,7 @@ interface StoryProfileEditorProps {
 type StoryEditorTab =
   | 'profile'
   | 'identity'
+  | 'reader'
 
 function listToText(
   values: string[],
@@ -493,9 +495,10 @@ export function StoryProfileEditor({
           >
             Identidad
           </button>
+          <button type="button" role="tab" aria-selected={activeTab==='reader'} className={activeTab==='reader'?'active':''} onClick={()=>setActiveTab('reader')}>Reader Design</button>
         </div>
 
-        {activeTab === 'profile' ? (
+        {activeTab === 'reader' ? <ReaderDesignEditor story={story}/> : activeTab === 'profile' ? (
           <div className="story-profile-content">
             <form
               className="story-profile-form"

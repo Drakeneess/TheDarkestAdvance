@@ -1,3 +1,4 @@
+import {CssCodeEditor} from "./CssCodeEditor"
 import {
   useEffect,
   useMemo,
@@ -312,19 +313,7 @@ export function StoryCustomLayoutEditor({
                   <span>{codeTab === 'html' ? 'Estructura de la página' : 'Estilos de la página'}</span>
                   <span>{(codeTab === 'html' ? html.length : css.length).toLocaleString()} / {(codeTab === 'html' ? STORY_LAYOUT_HTML_MAX_LENGTH : STORY_LAYOUT_CSS_MAX_LENGTH).toLocaleString()}</span>
                 </div>
-                <textarea
-                  key={codeTab}
-                  value={codeTab === 'html' ? html : css}
-                  maxLength={codeTab === 'html' ? STORY_LAYOUT_HTML_MAX_LENGTH : STORY_LAYOUT_CSS_MAX_LENGTH}
-                  spellCheck={false}
-                  aria-label={codeTab === 'html' ? 'HTML personalizado' : 'CSS personalizado'}
-                  placeholder={codeTab === 'html' ? '<main>...</main>' : '.hero { ... }'}
-                  onChange={(event) => {
-                    if (codeTab === 'html') setHtml(event.target.value)
-                    else setCss(event.target.value)
-                    markDirty()
-                  }}
-                />
+                {codeTab==="css"?<CssCodeEditor value={css} maxLength={STORY_LAYOUT_CSS_MAX_LENGTH} onChange={value=>{setCss(value);markDirty()}}/>:<textarea key="html" value={html} maxLength={STORY_LAYOUT_HTML_MAX_LENGTH} spellCheck={false} aria-label="HTML personalizado" placeholder="<main>...</main>" onChange={event=>{setHtml(event.target.value);markDirty()}}/>}
               </div>
             ) : (
               <div className="story-layout-blank-state">

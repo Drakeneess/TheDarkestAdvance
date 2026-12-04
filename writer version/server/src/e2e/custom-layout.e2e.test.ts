@@ -1,3 +1,4 @@
+import {normalizeReaderDesign} from "../publishing/reader-design"
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -243,6 +244,7 @@ if (!TEST_DATABASE_URL) {
                         mode: 'custom',
                         html: layoutHtml,
                         css: layoutCss,
+                        readerDesign:{base:normalizeReaderDesign({fontSize:23,rail:'right'}),overrides:{}},
                       },
                       createdAt: timestamp,
                       updatedAt: timestamp,
@@ -318,6 +320,10 @@ if (!TEST_DATABASE_URL) {
           }
         }
 
+      assert.equal('readerDesign' in publicPayload.story.layout,false)
+      const published=await db.publishedStory.findUnique({where:{workspaceId_storyId:{workspaceId:WORKSPACE_ID,storyId:STORY_ID}}})
+      assert.ok(published)
+      assert.equal((published.layout as {readerDesign?:{base?:{fontSize?:number}}}).readerDesign?.base?.fontSize,23)
       assert.equal(
         publicPayload.story.layout.mode,
         'custom',
