@@ -26,7 +26,6 @@ const publicStorySelect = {
   profile: true,
   assets: true,
   visuals: true,
-  layout: true,
   publishedAt: true,
   updatedAt: true,
 } as const
@@ -100,6 +99,7 @@ export async function publicRoutes(
           },
           select: {
             ...publicStorySelect,
+            layout: true,
             chapters: {
               select: {
                 slug: true,

@@ -138,8 +138,23 @@ const storyAssetsSchema =
     logoImageUrl: null,
   })
 
+const storyCardDesignSchema = z.object({
+  composition: z.enum(['editorial', 'poster', 'split', 'minimal']),
+  alignment: z.enum(['start', 'center', 'end']),
+  image: z.enum(['cover', 'hero', 'none']),
+  imageOpacity: z.number().min(0).max(1),
+  radius: z.number().min(0).max(40),
+  showDescription: z.boolean(),
+  showMetadata: z.boolean(),
+  showLogo: z.boolean(),
+  actionLabel: z.string().min(1).max(60),
+})
+
 const storyVisualsSchema =
   z.object({
+    text: z.string().regex(/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i).nullable().optional(),
+    muted: z.string().regex(/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i).nullable().optional(),
+    cardDesign: storyCardDesignSchema.optional(),
     accent:
       z
         .string()
