@@ -217,3 +217,12 @@ for (
     },
   )
 }
+
+
+test('Writer card design survives publication schema and rejects invalid bounds', () => {
+  const cardDesign = {composition:'poster' as const,alignment:'center' as const,image:'none' as const,imageOpacity:0.8,radius:4,showDescription:true,showMetadata:false,showLogo:false,actionLabel:'Explorar registro'}
+  const parsed = publishableStorySchema.parse({...baseStory, visuals:{cardDesign,text:'#f1f1f1'}})
+  assert.deepEqual(parsed.visuals.cardDesign,cardDesign)
+  assert.equal(parsed.visuals.text,'#f1f1f1')
+  assert.equal(publishableStorySchema.safeParse({...baseStory,visuals:{cardDesign:{...cardDesign,radius:500}}}).success,false)
+})
