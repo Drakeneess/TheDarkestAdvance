@@ -149,7 +149,7 @@ export function StoryProfileEditor({
     setProfileSavedMessage,
   ] = useState<string | null>(null)
 
-  const themeKey = story.themeKey
+  const themeKey = story.themeKey || 'codex'
   const [textColor, setTextColor] = useState(story.visuals.text ?? '')
   const [mutedColor, setMutedColor] = useState(story.visuals.muted ?? '')
   const [cardDesign, setCardDesign] = useState(() => normalizeStoryCardDesign(story.visuals.cardDesign))
@@ -368,7 +368,7 @@ export function StoryProfileEditor({
         visuals: {
           text: optionalText(textColor),
           muted: optionalText(mutedColor),
-          cardDesign,
+          cardDesign: normalizeStoryCardDesign(cardDesign),
           accent:
             optionalText(accent),
           accentSoft:
@@ -852,7 +852,7 @@ export function StoryProfileEditor({
                     <div className="story-identity-color-input">
                       <input
                         value={accent}
-                        placeholder="Hereda del tema"
+                        placeholder="Valor neutro si está vacío"
                         onChange={(event) => {
                           setAccent(
                             event.target.value,
@@ -877,7 +877,7 @@ export function StoryProfileEditor({
                     <div className="story-identity-color-input">
                       <input
                         value={accentSoft}
-                        placeholder="Hereda del tema"
+                        placeholder="Valor neutro si está vacío"
                         onChange={(event) => {
                           setAccentSoft(
                             event.target.value,
@@ -902,7 +902,7 @@ export function StoryProfileEditor({
                     <div className="story-identity-color-input">
                       <input
                         value={background}
-                        placeholder="Hereda del tema"
+                        placeholder="Valor neutro si está vacío"
                         onChange={(event) => {
                           setBackground(
                             event.target.value,
@@ -927,7 +927,7 @@ export function StoryProfileEditor({
                     <div className="story-identity-color-input">
                       <input
                         value={panel}
-                        placeholder="Hereda del tema"
+                        placeholder="Valor neutro si está vacío"
                         onChange={(event) => {
                           setPanel(
                             event.target.value,
@@ -1081,8 +1081,7 @@ export function StoryProfileEditor({
 
                   <div className="story-identity-preview-copy">
                     <small>
-                      {themeKey.trim() ||
-                        'sin tema'}
+                      {'Identidad publicada'}
                     </small>
 
                     <strong>

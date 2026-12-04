@@ -320,25 +320,25 @@ export function buildStoryLayoutPreviewDocument(
   const accent =
     storyColor(
       story.visuals.accent,
-      '#91a8d0',
+      '#a4a6b2',
     )
 
   const accentSoft =
     storyColor(
       story.visuals.accentSoft,
-      '#d3dced',
+      '#d4d4dc',
     )
 
   const background =
     storyColor(
       story.visuals.background,
-      '#090a0e',
+      '#101116',
     )
 
   const panel =
     storyColor(
       story.visuals.panel,
-      '#111319',
+      '#191a20',
     )
 
   const displayFont =
@@ -354,8 +354,8 @@ export function buildStoryLayoutPreviewDocument(
     )
 
   const variables = `:root {
-  --story-text: #f5f7fb;
-  --story-muted: #b6bcc8;
+  --story-text: ${storyColor(story.visuals.text, '#f1f1f1')};
+  --story-muted: ${storyColor(story.visuals.muted, '#b5b5bd')};
   --story-accent: ${accent};
   --story-accent-soft: ${accentSoft};
   --story-background: ${background};
