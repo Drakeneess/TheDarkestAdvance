@@ -1,3 +1,4 @@
+import {readerCodeError,READER_CODE_LIMIT,READER_OVERRIDE_LIMIT} from "./reader-design"
 import { z } from 'zod'
 
 const STORY_LAYOUT_MAX_LENGTH =
@@ -237,8 +238,13 @@ const storyVisualsSchema =
     readerWidth: 'standard',
   })
 
+const readerColor=z.string().regex(/^#[0-9a-f]{6}$/i).optional()
+export const readerDesignSchema=z.object({mode:z.enum(['standard','custom']),colors:z.object({background:readerColor,panel:readerColor,accent:readerColor,accentSoft:readerColor,text:readerColor,muted:readerColor}),font:z.enum(['inherit','serif','sans','mono']),fontSize:z.number().min(14).max(30),lineHeight:z.number().min(1.35).max(2.4),paragraphSpacing:z.number().min(.4).max(2),width:z.number().int().min(40).max(100),rail:z.enum(['left','right','top','hidden']),dropCap:z.boolean(),separator:z.enum(['inherit','none','diamond','line','ornate']),html:z.string().max(READER_CODE_LIMIT),css:z.string().max(READER_CODE_LIMIT)}).superRefine((d,ctx)=>{if(d.mode==='custom'){const error=readerCodeError(d.html,d.css);if(error)ctx.addIssue({code:'custom',message:error,path:['html']})}})
+export const readerDesignSetSchema=z.object({base:readerDesignSchema.optional(),overrides:z.record(z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/).refine(s=>!['__proto__','constructor','prototype'].includes(s)),readerDesignSchema).refine(v=>Object.keys(v).length<=READER_OVERRIDE_LIMIT)})
+
 export const storyLayoutSchema =
   z.object({
+    readerDesign:readerDesignSetSchema.optional(),
     mode:
       z
         .enum([

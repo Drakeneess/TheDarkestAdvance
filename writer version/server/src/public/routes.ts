@@ -1,3 +1,4 @@
+import {resolveReaderDesign} from "../publishing/reader-design"
 import type {
   FastifyInstance,
 } from 'fastify'
@@ -122,7 +123,9 @@ export async function publicRoutes(
         })
       }
 
-      return { story }
+      const layout=story.layout && typeof story.layout==='object' && !Array.isArray(story.layout)?story.layout:{};
+      const {readerDesign:_readerDesign,...landing}=layout;
+      return { story:{...story,layout:landing} }
     },
   )
 
@@ -150,6 +153,7 @@ export async function publicRoutes(
           select: {
             workspaceId: true,
             storyId: true,
+            layout: true,
             ...publicStorySelect,
           },
         })
@@ -173,7 +177,7 @@ export async function publicRoutes(
             },
           },
           select:
-            publicChapterSelect,
+            {...publicChapterSelect,chapterId:true},
         })
 
       if (!chapter) {
@@ -186,12 +190,16 @@ export async function publicRoutes(
       const {
         workspaceId: _workspaceId,
         storyId: _storyId,
+        layout,
         ...publicStory
       } = story
+      const {chapterId,...publicChapter}=chapter;
+      const readerDesign=resolveReaderDesign(layout&&typeof layout==='object'&&!Array.isArray(layout)?layout.readerDesign:undefined,chapterId);
 
       return {
         story: publicStory,
-        chapter,
+        chapter:publicChapter,
+        ...(readerDesign?{readerDesign}:{}),
       }
     },
   )

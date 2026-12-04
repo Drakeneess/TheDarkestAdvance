@@ -1,3 +1,4 @@
+import {normalizeReaderDesignSet,type ReaderDesignSet} from "../../domain/reader-design"
 import {
   chapterVersions,
   chapters,
@@ -287,9 +288,7 @@ export function updateStoryCustomLayout(
     {
       $set: {
         layout:
-          normalizeStoryCustomLayout(
-            input,
-          ),
+          normalizeStoryCustomLayout({ ...currentStory.layout, ...input }),
 
         ...createUpdateMetadata(
           currentStory.revision,
@@ -388,9 +387,7 @@ export function duplicateStory(
       ),
 
     layout:
-      normalizeStoryCustomLayout(
-        story.layout,
-      ),
+      normalizeStoryCustomLayout({...story.layout,readerDesign:story.layout?.readerDesign?{base:story.layout.readerDesign.base,overrides:{}}:undefined}),
 
     createdAt:
       timestamp,
@@ -593,4 +590,9 @@ export function deleteStory(
       },
     },
   )
+}
+
+export function updateStoryReaderDesign(story:Story,readerDesign:ReaderDesignSet){
+ const current=getActiveEntity(stories.findOne({id:story.id},{reactive:false}));if(!current)throw new Error("La historia ya no está disponible.");
+ stories.updateOne({id:story.id},{$set:{layout:normalizeStoryCustomLayout({...current.layout,readerDesign:normalizeReaderDesignSet(readerDesign)}),...createUpdateMetadata(current.revision,now())}});
 }
