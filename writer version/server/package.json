@@ -11,7 +11,7 @@
     "test:auth": "node --import tsx --test src/auth-login.test.ts",
     "test:access": "prisma generate && node --import tsx --test src/secure-sync.test.ts",
     "test:conflict-policy": "prisma generate && node --import tsx --test src/sync/conflict-rebase.test.ts",
-    "test:publishing": "prisma generate && node --import tsx --test src/publishing/*.test.ts",
+    "test:publishing": "prisma generate && node --import tsx --test --test-concurrency=1 src/publishing/*.test.ts",
     "test:assets": "node --import tsx --test src/assets/*.test.ts",
     "test:e2e:codex": "prisma generate && node --import tsx --test --test-concurrency=1 src/e2e/*.e2e.test.ts",
     "auth:hash-password": "tsx src/hash-password.ts",

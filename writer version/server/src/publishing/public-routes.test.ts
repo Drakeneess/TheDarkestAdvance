@@ -1,3 +1,4 @@
+import {normalizeReaderDesign} from "./reader-design"
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -106,6 +107,7 @@ if (!TEST_DATABASE_URL) {
             textureKey: null,
             readerWidth: 'wide',
           },
+          layout:{mode:'preset',html:'',css:'',readerDesign:{base:normalizeReaderDesign({fontSize:20}),overrides:{'public-chapter-id':normalizeReaderDesign({fontSize:25,rail:'right'}),'private-unused-id':normalizeReaderDesign({fontSize:30})}}},
           chapters: {
             create: {
               chapterId:
@@ -184,6 +186,8 @@ if (!TEST_DATABASE_URL) {
           assert.ok(
             publicStory,
           )
+          assert.equal(publicStory.layout,undefined)
+          assert.equal(publicStory.readerDesign,undefined)
 
           assert.equal(
             'workspaceId' in
@@ -275,6 +279,7 @@ if (!TEST_DATABASE_URL) {
                 }
             }
 
+          assert.equal((body.story.layout as Record<string,unknown>).readerDesign,undefined)
           assert.equal(
             body.story.chapters.length,
             1,
@@ -322,7 +327,13 @@ if (!TEST_DATABASE_URL) {
             response.json() as {
               story: Record<string, unknown>
               chapter: Record<string, unknown>
+              readerDesign: {fontSize:number;rail:string}
             }
+          assert.equal(body.readerDesign.fontSize,25)
+          assert.equal(body.readerDesign.rail,'right')
+          assert.equal(body.chapter.chapterId,undefined)
+          assert.equal(body.story.layout,undefined)
+          assert.equal(JSON.stringify(body).includes('private-unused-id'),false)
 
           assert.equal(
             body.chapter.content,
