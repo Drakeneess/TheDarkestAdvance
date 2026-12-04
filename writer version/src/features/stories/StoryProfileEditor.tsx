@@ -18,12 +18,17 @@ import type {
 
 import type {
   StoryReaderWidth,
+  StoryCardDesign,
   StoryStatus,
 } from '../../domain/story-profile'
 
 import {
   isStoryHexColor,
+  normalizeStoryCardDesign,
+  normalizeStoryCardGrid,
 } from '../../domain/story-profile'
+
+import { StoryCardGridView } from './StoryCardGridView'
 
 import {
   StoryPublicationControls,
@@ -147,8 +152,16 @@ export function StoryProfileEditor({
     setProfileSavedMessage,
   ] = useState<string | null>(null)
 
-  const [themeKey, setThemeKey] =
-    useState(story.themeKey)
+  const themeKey = story.themeKey || 'codex'
+  const [textColor, setTextColor] = useState(story.visuals.text ?? '')
+  const [mutedColor, setMutedColor] = useState(story.visuals.muted ?? '')
+  const [cardDesign, setCardDesign] = useState(() => normalizeStoryCardDesign(story.visuals.cardDesign))
+  const [gridText,setGridText]=useState(()=>JSON.stringify(normalizeStoryCardGrid(story.visuals.cardDesign?.grid),null,2))
+  const gridPreview=useMemo(()=>{try{const parsed=JSON.parse(gridText);if(!Array.isArray(parsed?.slots)||!parsed.slots.length)return null;const grid=normalizeStoryCardGrid(parsed);return grid.slots.length?grid:null}catch{return null}},[gridText])
+  function changeCard<K extends keyof StoryCardDesign>(key: K, value: StoryCardDesign[K]) {
+    setCardDesign(previous => ({ ...previous, [key]: value }))
+    setIdentitySavedMessage(null)
+  }
 
   const [
     coverImageUrl,
@@ -339,6 +352,7 @@ export function StoryProfileEditor({
   }
 
   function submitIdentity() {
+    if(cardDesign.composition==='custom'&&!gridPreview){setIdentitySavedMessage('Corrige la cuadrícula JSON antes de guardar.');return}
     updateStoryVisualIdentity(
       story,
       {
@@ -358,6 +372,9 @@ export function StoryProfileEditor({
             ),
         },
         visuals: {
+          text: optionalText(textColor),
+          muted: optionalText(mutedColor),
+          cardDesign: normalizeStoryCardDesign({...cardDesign,...(gridPreview?{grid:gridPreview}:{})}),
           accent:
             optionalText(accent),
           accentSoft:
@@ -731,23 +748,7 @@ export function StoryProfileEditor({
                 </div>
 
                 <div className="story-profile-fields-grid story-identity-base-grid">
-                  <label>
-                    <span>Tema base</span>
-                    <input
-                      required
-                      value={themeKey}
-                      placeholder="codex"
-                      onChange={(event) => {
-                        setThemeKey(
-                          event.target.value,
-                        )
-                        markIdentityDirty()
-                      }}
-                    />
-                    <small>
-                      Clave semántica registrada por el Codex.
-                    </small>
-                  </label>
+                  <p>Identidad definida por Writer. Los temas históricos ya no controlan el diseño del Codex.</p>
 
                   <label>
                     <span>Ancho de lectura</span>
@@ -772,6 +773,39 @@ export function StoryProfileEditor({
                     </select>
                   </label>
                 </div>
+              </section>
+
+              <section className="story-profile-section">
+                <div className="story-profile-section-heading"><span>02</span><h3>Selector de historia</h3></div>
+                <div className="story-profile-fields-grid">
+                  <label><span>Composición</span><select value={cardDesign.composition} onChange={e => changeCard('composition', e.target.value as StoryCardDesign['composition'])}>
+                    <option value="editorial">Editorial</option><option value="poster">Póster</option><option value="split">Dividida</option><option value="minimal">Tipográfica</option><option value="custom">Cuadrícula libre (avanzado)</option>
+                  </select></label>
+                  <label><span>Alineación</span><select value={cardDesign.alignment} onChange={e => changeCard('alignment', e.target.value as StoryCardDesign['alignment'])}>
+                    <option value="start">Izquierda</option><option value="center">Centro</option><option value="end">Derecha</option>
+                  </select></label>
+                  <label><span>Imagen</span><select value={cardDesign.image} onChange={e => changeCard('image', e.target.value as StoryCardDesign['image'])}>
+                    <option value="cover">Portada</option><option value="hero">Hero</option><option value="none">Sin imagen</option>
+                  </select></label>
+                  <label><span>Opacidad {Math.round(cardDesign.imageOpacity * 100)}%</span><input type="range" min="0" max="1" step=".05" value={cardDesign.imageOpacity} onChange={e => changeCard('imageOpacity', Number(e.target.value))}/></label>
+                  <label><span>Radio {cardDesign.radius}px</span><input type="range" min="0" max="40" value={cardDesign.radius} onChange={e => changeCard('radius', Number(e.target.value))}/></label>
+                  <label><span>Acción</span><input maxLength={60} value={cardDesign.actionLabel} onChange={e => changeCard('actionLabel', e.target.value)}/></label>
+                  <label><span>Texto principal</span><input value={textColor} placeholder="#F1E9E0" onChange={e => {setTextColor(e.target.value);markIdentityDirty()}}/></label>
+                  <label><span>Texto secundario</span><input value={mutedColor} placeholder="#A99CA3" onChange={e => {setMutedColor(e.target.value);markIdentityDirty()}}/></label>
+                  <label><input type="checkbox" checked={cardDesign.showDescription} onChange={e => changeCard('showDescription', e.target.checked)}/> Mostrar sinopsis</label>
+                  <label><input type="checkbox" checked={cardDesign.showMetadata} onChange={e => changeCard('showMetadata', e.target.checked)}/> Mostrar metadatos</label>
+                  <label><input type="checkbox" checked={cardDesign.showLogo} onChange={e => changeCard('showLogo', e.target.checked)}/> Mostrar logo</label>
+                </div>
+                {cardDesign.composition==='custom'?<>
+                  <label><span>Composición JSON — cuadrícula de 12 × 12</span><textarea rows={18} spellCheck={false} value={gridText} onChange={e=>{setGridText(e.target.value);markIdentityDirty()}} style={{fontFamily:'monospace'}}/><small>Slots: art, logo, title, subtitle, description, metadata, genres, action, ornament. Define x, y, w, h (1–12), align, size (10–64), color, background, opacity, fit y layer (0–9). Los slots omitidos no se muestran.</small></label>
+                  <button type="button" onClick={()=>{setGridText(JSON.stringify(normalizeStoryCardGrid(null),null,2));markIdentityDirty()}}>Restablecer cuadrícula inicial</button>
+                  {!gridPreview?<p role="alert">JSON inválido o sin elementos reconocidos.</p>:<div style={{'--story-text':previewColor(textColor,'#f1f1f1'),'--story-muted':previewColor(mutedColor,'#b5b5bd'),'--story-display-font':displayFontKey==='mono'?'monospace':displayFontKey==='sans'?'system-ui':'Georgia, serif','--story-body-font':bodyFontKey==='mono'?'monospace':bodyFontKey==='serif'?'Georgia, serif':'system-ui',background:previewColor(panel,'#191a20'),borderRadius:cardDesign.radius,overflow:'hidden',border:'1px solid '+previewColor(accent,'#a4a6b2')} as CSSProperties}>
+                    <StoryCardGridView grid={gridPreview} imageOpacity={cardDesign.imageOpacity} values={{art:cardDesign.image==='none'?undefined:cardDesign.image==='hero'?heroImageUrl:coverImageUrl,logo:cardDesign.showLogo?logoImageUrl:undefined,title,subtitle,description:cardDesign.showDescription?description:undefined,metadata:cardDesign.showMetadata?[status,authorName].filter(Boolean).join(' · '):undefined,genres:cardDesign.showMetadata?genres.join(' · '):undefined,action:cardDesign.actionLabel+' →',ornament:ornamentKey==='none'?'':ornamentKey==='star'?'✦':ornamentKey==='diamond'?'◆':'§'}}/>
+                  </div>}
+                </>:<div style={{position:'relative', overflow:'hidden', isolation:'isolate', padding:'1.25rem', minHeight:180, borderRadius:cardDesign.radius, background:previewColor(panel,'#15151b'), color:previewColor(textColor,'#f1e9e0'), textAlign:cardDesign.alignment, border:'1px solid '+previewColor(accent,'#8a2a45'), display:cardDesign.composition==='split'?'grid':'block', gridTemplateColumns:'1fr 1fr', gap:12}}>
+                  {cardDesign.image !== 'none' && (cardDesign.image==='hero'?heroImageUrl:coverImageUrl) && <img alt="" src={cardDesign.image==='hero'?heroImageUrl:coverImageUrl} style={{width:'100%',height:cardDesign.composition==='poster'?130:100,objectFit:'cover',opacity:cardDesign.imageOpacity,borderRadius:cardDesign.radius}}/>}
+                  <div>{cardDesign.showLogo && logoImageUrl && <img alt="" src={logoImageUrl} style={{maxWidth:100,maxHeight:35}}/>}<h3>{title}</h3>{cardDesign.showDescription && <p>{description}</p>}{cardDesign.showMetadata && <small>{authorName} · {status}</small>}<p>{cardDesign.actionLabel || 'Abrir obra'} →</p></div>
+                </div>}
               </section>
 
               <section className="story-profile-section">
@@ -830,7 +864,7 @@ export function StoryProfileEditor({
                     <div className="story-identity-color-input">
                       <input
                         value={accent}
-                        placeholder="Hereda del tema"
+                        placeholder="Valor neutro si está vacío"
                         onChange={(event) => {
                           setAccent(
                             event.target.value,
@@ -855,7 +889,7 @@ export function StoryProfileEditor({
                     <div className="story-identity-color-input">
                       <input
                         value={accentSoft}
-                        placeholder="Hereda del tema"
+                        placeholder="Valor neutro si está vacío"
                         onChange={(event) => {
                           setAccentSoft(
                             event.target.value,
@@ -880,7 +914,7 @@ export function StoryProfileEditor({
                     <div className="story-identity-color-input">
                       <input
                         value={background}
-                        placeholder="Hereda del tema"
+                        placeholder="Valor neutro si está vacío"
                         onChange={(event) => {
                           setBackground(
                             event.target.value,
@@ -905,7 +939,7 @@ export function StoryProfileEditor({
                     <div className="story-identity-color-input">
                       <input
                         value={panel}
-                        placeholder="Hereda del tema"
+                        placeholder="Valor neutro si está vacío"
                         onChange={(event) => {
                           setPanel(
                             event.target.value,
@@ -1059,8 +1093,7 @@ export function StoryProfileEditor({
 
                   <div className="story-identity-preview-copy">
                     <small>
-                      {themeKey.trim() ||
-                        'sin tema'}
+                      {'Identidad publicada'}
                     </small>
 
                     <strong>

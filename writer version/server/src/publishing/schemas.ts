@@ -138,8 +138,36 @@ const storyAssetsSchema =
     logoImageUrl: null,
   })
 
+const cardHex = z.string().regex(/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i).nullable()
+const cardSlotSchema = z.object({
+  key:z.enum(['art','logo','title','subtitle','description','metadata','genres','action','ornament']),
+  x:z.number().int().min(1).max(12),y:z.number().int().min(1).max(12),
+  w:z.number().int().min(1).max(12),h:z.number().int().min(1).max(12),
+  align:z.enum(['start','center','end']),size:z.number().int().min(10).max(64),
+  color:cardHex,background:cardHex,opacity:z.number().min(0).max(1),fit:z.enum(['cover','contain']),layer:z.number().int().min(0).max(9),
+}).refine(s=>s.x+s.w<=13&&s.y+s.h<=13,'Slot outside card grid')
+const cardGridSchema=z.object({
+  minHeight:z.number().int().min(180).max(720),gap:z.number().int().min(0).max(24),padding:z.number().int().min(0).max(40),
+  slots:z.array(cardSlotSchema).max(9).refine(s=>new Set(s.map(v=>v.key)).size===s.length,'Duplicate card slot')
+})
+const storyCardDesignSchema = z.object({
+  grid:cardGridSchema.optional(),
+  composition: z.enum(['editorial', 'poster', 'split', 'minimal', 'custom']),
+  alignment: z.enum(['start', 'center', 'end']),
+  image: z.enum(['cover', 'hero', 'none']),
+  imageOpacity: z.number().min(0).max(1),
+  radius: z.number().min(0).max(40),
+  showDescription: z.boolean(),
+  showMetadata: z.boolean(),
+  showLogo: z.boolean(),
+  actionLabel: z.string().min(1).max(60),
+})
+
 const storyVisualsSchema =
   z.object({
+    text: z.string().regex(/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i).nullable().optional(),
+    muted: z.string().regex(/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i).nullable().optional(),
+    cardDesign: storyCardDesignSchema.optional(),
     accent:
       z
         .string()

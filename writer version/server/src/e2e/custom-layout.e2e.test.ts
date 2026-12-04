@@ -236,6 +236,8 @@ if (!TEST_DATABASE_URL) {
                         ornamentKey: 'section',
                         textureKey: 'none',
                         readerWidth: 'standard',
+                        text:'#f1f1f1',
+                        cardDesign: {composition:'poster' as const,alignment:'center' as const,image:'none' as const,imageOpacity:0.8,radius:4,showDescription:true,showMetadata:false,showLogo:false,actionLabel:'Explorar registro'},
                       },
                       layout: {
                         mode: 'custom',
@@ -330,6 +332,17 @@ if (!TEST_DATABASE_URL) {
         publicPayload.story.layout.css,
         /:root, html, body, \*/,
       )
+
+      const catalogResult = await writerJson('/api/public/stories')
+      assert.equal(catalogResult.response.status, 200)
+      const catalog = catalogResult.payload as {stories: Array<{slug:string; layout?:unknown; visuals:{cardDesign?:{composition:string; actionLabel:string}}}>}
+      const summary = catalog.stories.find(s=>s.slug===STORY_SLUG)
+      assert.ok(summary)
+      assert.equal(summary.layout, undefined)
+      assert.equal(summary.visuals.cardDesign?.composition,'poster')
+      const catalogHtml = await (await fetch(`${CODEX_BASE_URL}/stories`)).text()
+      assert.match(catalogHtml,/Explorar registro/)
+      assert.doesNotMatch(catalogHtml,new RegExp(LAYOUT_MARKER))
 
       const codexResponse =
         await fetch(

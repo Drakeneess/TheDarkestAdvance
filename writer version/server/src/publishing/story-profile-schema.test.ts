@@ -217,3 +217,20 @@ for (
     },
   )
 }
+
+
+test('Writer card design survives publication schema and rejects invalid bounds', () => {
+  const cardDesign = {composition:'poster' as const,alignment:'center' as const,image:'none' as const,imageOpacity:0.8,radius:4,showDescription:true,showMetadata:false,showLogo:false,actionLabel:'Explorar registro'}
+  const parsed = publishableStorySchema.parse({...baseStory, visuals:{cardDesign,text:'#f1f1f1'}})
+  assert.deepEqual(parsed.visuals.cardDesign,cardDesign)
+  assert.equal(parsed.visuals.text,'#f1f1f1')
+  assert.equal(publishableStorySchema.safeParse({...baseStory,visuals:{cardDesign:{...cardDesign,radius:500}}}).success,false)
+})
+
+
+test('custom grid enforces bounded placement and uniqueness',()=>{
+ const slot={key:'title',x:1,y:1,w:12,h:2,align:'start',size:28,color:null,background:null,opacity:1,fit:'cover',layer:0}
+ const design={composition:'custom',alignment:'start',image:'none',imageOpacity:1,radius:0,showDescription:true,showMetadata:true,showLogo:false,actionLabel:'Abrir',grid:{minHeight:380,padding:16,gap:8,slots:[slot]}}
+ assert.equal(publishableStorySchema.safeParse({...baseStory,visuals:{cardDesign:design}}).success,true)
+ assert.equal(publishableStorySchema.safeParse({...baseStory,visuals:{cardDesign:{...design,grid:{...design.grid,slots:[{...slot,x:12}]}}}}).success,false)
+})
