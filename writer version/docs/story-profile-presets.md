@@ -12,3 +12,5 @@ Writer defines each story's explicit visual identity. Codex V2 no longer selects
 
 ## Reader Design
 Ficha → Reader Design: story-wide design or complete chapter override keyed by stable chapter ID. Settings: six independent colors, font family, font size, line height, paragraph spacing, width, rail position, drop cap, separator and optional HTML/CSS (20k characters each, one content slot, at most 20 overrides). Save locally and publish story metadata; chapter text and versions are not changed. Custom HTML/CSS is sandboxed; no scripts. Chapter endpoint projects only effective design; catalog and landing omit it. Legacy stories need no migration. Duplicating a story retains base reader design but resets chapter overrides.
+
+Reader Design supports a third explicit mode: configurable reader + CSS, with stable reader class names, syntax-highlighted CSS editor, line numbers, indentation, example and selector reference. CSS is isolated in a frame and validated on publication; standard mode keeps its original rendering and ignores stored CSS. The landing CSS editor shares the same code editor.

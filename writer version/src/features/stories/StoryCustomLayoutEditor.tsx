@@ -1,3 +1,4 @@
+import {CssCodeEditor} from "./CssCodeEditor"
 import {
   useEffect,
   useMemo,
@@ -312,7 +313,7 @@ export function StoryCustomLayoutEditor({
                   <span>{codeTab === 'html' ? 'Estructura de la página' : 'Estilos de la página'}</span>
                   <span>{(codeTab === 'html' ? html.length : css.length).toLocaleString()} / {(codeTab === 'html' ? STORY_LAYOUT_HTML_MAX_LENGTH : STORY_LAYOUT_CSS_MAX_LENGTH).toLocaleString()}</span>
                 </div>
-                <textarea
+                {codeTab==="css"?<CssCodeEditor value={css} maxLength={STORY_LAYOUT_CSS_MAX_LENGTH} onChange={value=>{setCss(value);markDirty()}}/>:                <textarea
                   key={codeTab}
                   value={codeTab === 'html' ? html : css}
                   maxLength={codeTab === 'html' ? STORY_LAYOUT_HTML_MAX_LENGTH : STORY_LAYOUT_CSS_MAX_LENGTH}
@@ -324,7 +325,7 @@ export function StoryCustomLayoutEditor({
                     else setCss(event.target.value)
                     markDirty()
                   }}
-                />
+                />}
               </div>
             ) : (
               <div className="story-layout-blank-state">

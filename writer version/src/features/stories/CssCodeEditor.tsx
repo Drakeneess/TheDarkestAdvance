@@ -1,0 +1,13 @@
+import {useMemo,useRef,type KeyboardEvent} from "react"
+import "../../styles/css-code-editor.css"
+const TOKEN=/\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|@[\w-]+|#[0-9a-fA-F]{3,8}\b|--[\w-]+|[\w-]+(?=\s*:)|-?\d*\.?\d+(?:%|[a-zA-Z]+)?|[{}:;(),]|[^\s{}:;(),]+|\s+/g
+function kind(s:string){if(s.startsWith("/*"))return "comment";if(/^["']/.test(s))return "string";if(s.startsWith("@"))return "at";if(/^#[0-9a-f]{3,8}$/i.test(s))return "color";if(/^--/.test(s))return "variable";if(/^-?\d*\.?\d/.test(s))return "number";if(/^[{}:;(),]$/.test(s))return "punct";return "text"}
+export function CssCodeEditor({value,onChange,maxLength,label="CSS personalizado"}:{value:string;onChange:(value:string)=>void;maxLength:number;label?:string}){
+ const input=useRef<HTMLTextAreaElement>(null),paint=useRef<HTMLPreElement>(null),gutter=useRef<HTMLPreElement>(null)
+ const tabExit=useRef(false)
+ const tokens=useMemo(()=>Array.from(value.matchAll(TOKEN),m=>({text:m[0],start:m.index,kind:kind(m[0])})),[value])
+ const lines=value.split("\n").length
+ function sync(){if(!input.current)return;if(paint.current){paint.current.scrollTop=input.current.scrollTop;paint.current.scrollLeft=input.current.scrollLeft}if(gutter.current)gutter.current.scrollTop=input.current.scrollTop}
+ function key(e:KeyboardEvent<HTMLTextAreaElement>){if(e.key==="Escape"){tabExit.current=true;return}if(e.key!=="Tab"||e.shiftKey)return;if(tabExit.current){tabExit.current=false;return}const el=e.currentTarget;const a=el.selectionStart,b=el.selectionEnd;if(value.length-(b-a)+2>maxLength)return;e.preventDefault();el.setRangeText("  ",a,b,"end");onChange(el.value);sync()}
+ return <div className="css-code-editor"><div className="css-code-editor-toolbar"><strong>CSS</strong><span>{lines} líneas · {value.length.toLocaleString()} / {maxLength.toLocaleString()}</span></div><div className="css-code-editor-surface"><pre ref={gutter} className="css-code-gutter" aria-hidden="true">{Array.from({length:lines},(_,i)=>i+1).join("\n")+"\n"}</pre><div className="css-code-input"><pre ref={paint} aria-hidden="true" className="css-code-highlight">{tokens.map(t=><span key={t.start} className={"css-token-"+t.kind}>{t.text}</span>)}{"\n"}</pre><textarea ref={input} className="css-code-textarea" aria-label={label} value={value} maxLength={maxLength} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" onScroll={sync} onKeyDown={key} onBlur={()=>{tabExit.current=false}} onChange={e=>{onChange(e.target.value);sync()}}/></div></div><small>Tab: sangría de 2 espacios. Esc y luego Tab: salir del editor. Sin ejecución de JavaScript.</small></div>
+}
